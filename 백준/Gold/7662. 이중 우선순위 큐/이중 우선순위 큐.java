@@ -1,86 +1,36 @@
-
 import java.io.*;
 import java.util.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
-
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-
-        int t = Integer.parseInt(br.readLine());
+        int t = Integer.parseInt(br.readLine().trim());
         StringBuilder sb = new StringBuilder();
-
-        for (int tc = 0; tc < t; tc++) {
-
-            int k = Integer.parseInt(br.readLine());
-
-            PriorityQueue<int[]> minHeap =
-                new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
-
-            PriorityQueue<int[]> maxHeap =
-                new PriorityQueue<>((a, b) -> Integer.compare(b[0], a[0]));
-
-            boolean[] deleted = new boolean[k];
-
+        while (t-- > 0) {
+            int k = Integer.parseInt(br.readLine().trim());
+            TreeMap<Integer, Integer> map = new TreeMap<>();   // 값 -> 개수
             for (int i = 0; i < k; i++) {
-
                 StringTokenizer st = new StringTokenizer(br.readLine());
-
-                String command = st.nextToken();
-                int num = Integer.parseInt(st.nextToken());
-
-                if (command.equals("I")) {
-
-                    minHeap.add(new int[]{num, i});
-                    maxHeap.add(new int[]{num, i});
-
+                char op = st.nextToken().charAt(0);
+                int n = Integer.parseInt(st.nextToken());
+                if (op == 'I') {
+                    map.merge(n, 1, Integer::sum);             
                 } else {
-
-                    if (num == 1) {
-
-                        for (; !maxHeap.isEmpty()
-                                && deleted[maxHeap.peek()[1]];) {
-                            maxHeap.poll();
-                        }
-
-                        if (!maxHeap.isEmpty()) {
-                            int[] cur = maxHeap.poll();
-                            deleted[cur[1]] = true;
-                        }
-
-                    } else {
-
-                        for (; !minHeap.isEmpty()
-                                && deleted[minHeap.peek()[1]];) {
-                            minHeap.poll();
-                        }
-
-                        if (!minHeap.isEmpty()) {
-                            int[] cur = minHeap.poll();
-                            deleted[cur[1]] = true;
-                        }
+                    if (map.isEmpty()) {
+                    	continue;
+                    }
+                    int key = (n == 1) ? map.lastKey() : map.firstKey();
+                    int cnt = map.get(key);
+                    if (cnt == 1) {
+                    	map.remove(key);
+                    }else {
+                    	map.put(key, cnt - 1);
                     }
                 }
             }
 
-            for (; !minHeap.isEmpty()
-                    && deleted[minHeap.peek()[1]];) {
-                minHeap.poll();
-            }
-
-            for (; !maxHeap.isEmpty()
-                    && deleted[maxHeap.peek()[1]];) {
-                maxHeap.poll();
-            }
-
-            if (minHeap.isEmpty() || maxHeap.isEmpty()) {
-                sb.append("EMPTY\n");
-            } else {
-                sb.append(maxHeap.peek()[0])
-                  .append(" ")
-                  .append(minHeap.peek()[0])
-                  .append("\n");
-            }
+            if (map.isEmpty()) sb.append("EMPTY\n");
+            else sb.append(map.lastKey()).append(' ').append(map.firstKey()).append('\n');
         }
 
         System.out.print(sb);
