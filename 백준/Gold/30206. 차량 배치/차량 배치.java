@@ -25,16 +25,13 @@ public class Main {
             graph[b].add(a);
         }
         bfs(1);
-        int maxDepth = 0;
-        for (int i = 1; i <= n; i++) {
-            maxDepth = Math.max(maxDepth, depth[i]);
-        }
-        count = new int[maxDepth + 1];
+        count = new int[n];
+
         for (int i = 1; i <= n; i++) {
             count[depth[i]]++;
         }
         long answer = 1;
-        for (int i = 0; i <= maxDepth; i++) {
+        for (int i = 0; i < n; i++) {
             answer = answer * (count[i] + 1) % 1000000007;
         }
         answer = (answer - 1 + 1000000007) % 1000000007;
